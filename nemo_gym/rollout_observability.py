@@ -10,7 +10,15 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Annotated, Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, field_validator, model_serializer, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from nemo_gym.config_types import ModelServerRef
 from nemo_gym.failure_kinds import validate_failure_kind
@@ -25,6 +33,7 @@ NG_AGENT_OBSERVATIONS_KEY = "ng_agent_observations"
 # The producer trajectory slot: a harness's own turns, forwarded on a result and replaced by the
 # collector's canonical projection.
 NG_TRAJECTORY_KEY = "ng_trajectory"
+NG_VERIFIER_INVOCATIONS_KEY = "ng_verifier_invocations"
 
 
 class ObservationModel(BaseModel):
