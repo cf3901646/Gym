@@ -10,7 +10,7 @@ import os
 import random
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import ClassVar, cast
+from typing import ClassVar, Optional, cast
 
 from pydantic import (
     ConfigDict,
@@ -57,8 +57,6 @@ class VoiceBenchConfig(BaseResourcesServerConfig, JudgeSettings):
             raise ValueError(f"subset {self.subset} requires scoring_type={SUBSET_SCORERS[self.subset]}")
         if self.scoring_version != "legacy_v1":
             raise ValueError("supported scoring_version is legacy_v1")
-        if self.num_workers not in (None, 1):
-            raise ValueError("legacy scoring requires one worker for the shared random stream")
         if self.scoring_type in ("open", "reference_qa"):
             if self.judge_model_server is None or self.judge_prompt_file is None:
                 raise ValueError("judge scoring requires judge_model_server and judge_prompt_file")
@@ -169,6 +167,9 @@ class VoiceBenchServer(SimpleResourcesServer):
     _judge: OpenJudgeScorer | None = PrivateAttr(default=None)
     _expected_sample_ids: set[str] | None = PrivateAttr(default=None)
     _rule_rng: random.Random = PrivateAttr(default_factory=random.Random)
+
+    def multiple_workers_unsupported_reason(self) -> Optional[str]:
+        return "legacy scoring draws every rule-scored row from one random stream shared by the whole server"
 
     def model_post_init(self, context: object) -> None:
         self._rule_rng = random.Random(self.config.seed)

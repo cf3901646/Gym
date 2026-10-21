@@ -17,7 +17,7 @@ from nemo_gym import PARENT_DIR
 from nemo_gym.base_resources_server import ResourcesSeedSessionRequest
 from nemo_gym.mcp_auto_exposure import harvest_tools
 from nemo_gym.openai_utils import NeMoGymResponse
-from nemo_gym.server_utils import ServerClient, SimpleServer, entrypoint_ray_enabled
+from nemo_gym.server_utils import ServerClient, SimpleServer, entrypoint_ray_enabled, refuse_unsupported_num_workers
 from nemo_gym.testing.session_conformance import check_resources_session_contract
 from nemo_gym.verifier_fixture import exercise_verifier_fixture, load_verifier_fixture
 from resources_servers.partner_if import mock_tools_app as api
@@ -567,8 +567,8 @@ def test_an_oversized_artifact_is_a_capture_error_for_the_items_that_need_it(ser
 def test_episodes_live_in_one_worker_and_the_server_never_joins_ray(tmp_path, plugin):
     for workers in (None, 1):
         make_server(tmp_path, num_workers=workers)
-    with pytest.raises(ValueError, match="num_workers=1"):
-        make_server(tmp_path, num_workers=2)
+    with pytest.raises(ValueError, match="needs num_workers=1: mock-tool episodes live in the server's memory"):
+        refuse_unsupported_num_workers(make_server(tmp_path, num_workers=2))
     # Declared on the class the entrypoint runs, where Gym reads it before it decides whether to start Ray.
     assert api.MockToolsResourcesServer.ray_enabled is False
     assert entrypoint_ray_enabled(Path(api.__file__)) is False

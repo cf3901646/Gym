@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from nemo_gym.config_types import AggregateMetricsRequest
 from nemo_gym.judge import judge_failsafe
 from nemo_gym.openai_utils import NeMoGymResponse
+from nemo_gym.server_utils import refuse_unsupported_num_workers
 from resources_servers.voicebench.app import (
     VoiceBenchConfig,
     VoiceBenchServer,
@@ -94,8 +95,8 @@ def test_types_reject_wrong_subset_scorer_and_missing_reference(tmp_path):
         request(subset="ifeval", instruction_id_list=["x"], kwargs=[])
     with pytest.raises(ValidationError):
         request(subset="ifeval", instruction_id_list=["x"], kwargs=[None])
-    with pytest.raises(ValidationError):
-        server(tmp_path, num_workers=2)
+    with pytest.raises(ValueError, match="needs num_workers=1: legacy scoring draws every rule-scored row"):
+        refuse_unsupported_num_workers(server(tmp_path, num_workers=2))
 
 
 def test_nltk_cache_existing_permissions_are_preserved_and_default_is_private(tmp_path):

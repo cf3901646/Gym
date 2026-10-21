@@ -186,10 +186,11 @@ class MockToolsResourcesServer(PartnerIFGradingMixin, PartnerIFMetricsMixin, Sim
     _session_locks: dict[str | None, asyncio.Lock] = PrivateAttr(default_factory=dict)
     _closed: ClosedResourcesSessionRecords[EpisodeId | None] = PrivateAttr()
 
+    def multiple_workers_unsupported_reason(self) -> str | None:
+        return "mock-tool episodes live in the server's memory"
+
     def model_post_init(self, context: object) -> None:
         super().model_post_init(context)
-        if self.config.num_workers not in (None, 1):
-            raise ValueError("Mock-tool episodes live in the server's memory, so it requires num_workers=1")
         self._closed = ClosedResourcesSessionRecords(self.config.session_close_retry_window_seconds)
         if self.config.backend is not None:
             self._backend = load_backend(self.config.backend)(self.config.fixture_path)
